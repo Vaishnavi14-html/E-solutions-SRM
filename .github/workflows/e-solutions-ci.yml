@@ -1,0 +1,26 @@
+name: E-Solutions CI
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths: ["App.tsx", "index.css", "index.tsx", "vite.config.ts", "package.json", "server/**", ".github/workflows/e-solutions-ci.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["App.tsx", "index.css", "index.tsx", "vite.config.ts", "package.json", "server/**", ".github/workflows/e-solutions-ci.yml"]
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Install API dependencies
+        run: npm --prefix server install
+      - name: Run API tests
+        run: npm test
+      - name: Build React frontend
+        run: npm run build

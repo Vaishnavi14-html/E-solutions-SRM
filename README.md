@@ -1,93 +1,107 @@
-# E-Solutions SRM — Project Management Interface
+# E-Solutions SRM — Project Portfolio Management
 
-E-Solutions SRM is a project-management interface prototype for tracking project initiation, approvals, budgets, cost estimates, schedules, commercial information, and project status.
+E-Solutions SRM is an academic project-management application. The repository retains the earlier project screens and now includes a clean React/Node.js full-stack MVP for managing a project register.
 
-## Current implementation
+> **Status: v0.1 project portfolio foundation.** The current working module supports project creation, listing, search/filtering, status updates, and deletion. The earlier formulation budgets, COGS calculations, approvals, commercial workflows, and role-based administration are not yet connected to the new backend.
 
-The tracked source includes a React/TypeScript application scaffold, Vite build configuration, Tailwind CSS, React Router, and Recharts. It also includes several standalone HTML/CSS/JavaScript screens.
+## Technology
 
-### Technology stack verified in repository
-- React 19 and React DOM
+### Frontend
+- React 19
 - TypeScript
 - Vite 6
-- React Router
-- Tailwind CSS 3
-- Recharts
-- Lucide React icons
-- HTML5, CSS3, and JavaScript for standalone pages
+- Tailwind CSS utilities and Lucide icons
 
-**Backend status:** A Node.js API, database schema, authentication service, and persistent data layer are not currently verified in the tracked repository. Do not describe the prototype as a complete full-stack system yet.
+### Backend
+- Node.js 20+
+- Express 4 REST API
+- SQLite via better-sqlite3
+- Prepared SQL statements
+- Node test runner and Supertest
 
-## Intended functional areas
+## Implemented
 
-- Project dashboard and listing
-- Project initiation and approval workflow
-- Project timeline and scheduling
-- Cost of goods (COGS) estimation
-- Formulation and project budget screens
-- Commercial and project-detail views
-- Administrative settings and user profile
+- Project portfolio dashboard and summary metrics
+- Create projects with owner, business unit, category, currency, budget, and dates
+- Search projects and filter by status
+- Update project lifecycle status
+- Delete projects with confirmation
+- Express API with server-side validation
+- SQLite persistence and database constraints
+- Automated API tests
+- Vite proxy for local frontend/backend development
 
-These describe the interface and route intentions. A screen or route does not by itself prove that data is saved or that workflow permissions are enforced.
-
-## Repository structure
-
-```text
-App.tsx
-index.tsx
-index.html
-index.css
-components/       # expected component modules; verify all imports exist
-pages/            # expected route page modules; verify all imports exist
-types.ts
-constants.ts
-vite.config.ts
-package.json
-dashboard.html
-project-listing.html
-project-timeline.html
-initiation-form.html
-master-management.html
-```
-
-## Local setup
+## Run locally
 
 Requirements: Node.js 20+ and npm.
+
+**Terminal 1 — install and start the API**
+
+```bash
+cd server
+npm install
+npm run dev
+```
+
+The API listens on http://127.0.0.1:4000.
+
+**Terminal 2 — install and start the React frontend**
+
+From the repository root:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Vite prints the local development URL after startup.
+Open the Vite URL shown in the terminal (normally http://127.0.0.1:5173).
 
-Build check:
+The SQLite database is created automatically at `server/data/projects.sqlite`. Set `DB_PATH` to use another local database file.
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | API health |
+| GET | `/api/projects` | List projects |
+| POST | `/api/projects` | Create a project |
+| PATCH | `/api/projects/:id` | Update project status |
+| DELETE | `/api/projects/:id` | Delete a project |
+
+## Test and build
+
+From the repository root:
 
 ```bash
+npm --prefix server install
+npm test
 npm run build
 ```
 
-## Known engineering gaps
+## Repository layout
 
-A source-tree review found that `App.tsx` imports multiple component and page modules that were not present in the tracked `main` tree at the time of review. This may prevent the React application from compiling until those modules are restored or the imports/routes are reconciled.
+```text
+App.tsx                 React project portfolio module
+index.tsx               Frontend entry point
+index.css               Application styling
+server/
+  src/app.js            Express routes and validation
+  src/db.js             SQLite schema and connection
+  src/index.js          API server entry point
+  test/                 API tests
+*.html                  Earlier static project workflow screens
+```
 
-Other gaps to resolve before presenting this as a production-ready system:
+## Security and production gaps
 
-- Confirm the complete source tree and successful production build.
-- Implement a backend API and database if records must persist.
-- Add authentication and server-side role-based authorization.
-- Validate project, budget, and approval transitions on the server.
-- Add unit, component, API, and end-to-end tests.
-- Add environment configuration and secure deployment documentation.
+The current MVP is intended for local development. It does not implement user authentication, authorization, organization/tenant isolation, audit logging, CSRF protection, or production deployment controls. Do not enter confidential business data or expose this server publicly. Add identity, role permissions, audit history, backups, and a managed database before production use.
 
-## Recommended modernization path
+## Roadmap
 
-1. Restore and validate the React/TypeScript component and page modules.
-2. Establish typed API contracts and a Node.js/Express backend.
-3. Add PostgreSQL persistence and migrations.
-4. Implement authentication, role-based permissions, and audit history.
-5. Add automated tests and CI before deployment.
+1. **Current:** project register CRUD, lifecycle status, SQLite, API tests.
+2. Add project initiation forms, approvals, timeline and milestone management.
+3. Add COGS estimation, formulation budgets, commercial data, and P&L evaluation.
+4. Add user authentication, role-based permissions, audit logs, and organization-level access.
+5. Move to PostgreSQL, add Docker, API documentation, CI, and end-to-end tests.
 
-## Project status
-
-**Status:** React/TypeScript frontend scaffold and standalone UI pages; build completeness and backend functionality require verification. This README intentionally separates intended workflows from verified implementation.
+The older screens are retained as reference material; their workflows are not claimed as integrated functionality.

@@ -1,103 +1,36 @@
-import React, { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Activity, BriefcaseBusiness, CalendarDays, CirclePlus, LoaderCircle, RefreshCw, Search, Trash2 } from "lucide-react";
+type ProjectStatus="planned"|"initiation"|"in_progress"|"on_hold"|"completed"|"cancelled";
+type Project={id:number;name:string;owner:string;business_unit:string;category:string;status:ProjectStatus;currency:string;budget_amount:number;start_date:string|null;target_date:string|null;created_at:string;updated_at:string};
+const statuses:ProjectStatus[]=["planned","initiation","in_progress","on_hold","completed","cancelled"];
+const initialForm={name:"",owner:"",business_unit:"",category:"Product Development",currency:"INR",budget_amount:"0",start_date:"",target_date:""};
+const label=(value:string)=>value.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+const money=(value:number,currency:string)=>new Intl.NumberFormat("en-IN",{style:"currency",currency,maximumFractionDigits:0}).format(value);
 
-import Header from './components/layout/Header';
-import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage';
-import GenericProjectTablePage from './pages/GenericProjectTablePage';
-import ProjectTimelinePage from './pages/ProjectTimelinePage';
-import ProjectInitiationFormPage from './pages/ProjectInitiationFormPage';
-import InitiationApprovalDetailPage from './pages/InitiationApprovalDetailPage';
-import CogsEstimationFormPage from './pages/CogsEstimationFormPage';
-import FinalPLEvaluationFormPage from './pages/FinalPLEvaluationFormPage';
-import AdminSettingsPage from './pages/AdminSettingsPage';
-import ProfilePage from './pages/ProfilePage';
-import ProjectDetailPage from './pages/ProjectDetailPage'; // Import the new detail page
-import Sidebar from './components/layout/Sidebar';
-import BudgetFormPage from './pages/BudgetFormPage';
-import CommercialPage from './pages/CommercialPage';
-
-const MainLayout: React.FC = () => {
-    const [isSidebarOpen, setSidebarOpen] = useState(true);
-    const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
-
-    return (
-        <div className="flex h-screen bg-slate-100 font-sans">
-            <Sidebar isOpen={isSidebarOpen} />
-            <div className="flex-1 flex flex-col overflow-hidden">
-                <Header onToggleSidebar={toggleSidebar} />
-                <main className="flex-1 overflow-x-hidden overflow-y-auto bg-slate-100 p-6">
-                    <Outlet />
-                </main>
-            </div>
-        </div>
-    );
-};
-
-const NotImplementedPage: React.FC<{title: string}> = ({title}) => (
-    <div className="bg-white p-6 rounded-lg shadow-sm">
-        <h1 className="text-2xl font-bold text-gray-800">{title}</h1>
-        <p className="mt-4">This page is not yet implemented.</p>
-    </div>
-);
-
-
-const App: React.FC = () => {
-    return (
-        <Router>
-            <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/" element={<MainLayout />}>
-                    <Route index element={<Navigate to="/login" replace />} />
-                    <Route path="dashboard" element={<DashboardPage />} />
-                    <Route path="project-listing" element={<GenericProjectTablePage title="Project Listing" dataType="initiation" />} />
-                    <Route path="initiation" element={<GenericProjectTablePage title="Project Initiation" dataType="initiation" showCreateButton />} />
-                    <Route path="initiation/new" element={<ProjectInitiationFormPage />} />
-                    <Route path="ipd" element={<GenericProjectTablePage title="IPD" dataType="ipd" />} />
-                    <Route path="initiation-approval" element={<GenericProjectTablePage title="Initiation Approval" dataType="initiationApproval" />} />
-                    <Route path="initiation-approval/:projectId" element={<InitiationApprovalDetailPage />} />
-                    <Route path="cogs-estimation" element={<GenericProjectTablePage title="Cogs Estimation" dataType="cogsEstimation" />} />
-                    <Route path="cogs-estimation/:projectId/edit" element={<CogsEstimationFormPage />} />
-                    
-                    <Route path="formulation-budget" element={<Navigate to="/formulation-budget/development" replace />} />
-                    <Route path="formulation-budget/development" element={<BudgetFormPage title="Formulation Development Budget" />} />
-                    <Route path="formulation-budget/api" element={<BudgetFormPage title="API Budget" />} />
-                    <Route path="formulation-budget/excipients" element={<BudgetFormPage title="Excipients & PM Budget" />} />
-                    <Route path="formulation-budget/analytical" element={<BudgetFormPage title="Analytical Budget" />} />
-                    <Route path="formulation-budget/be-rld-cost" element={<BudgetFormPage title="BE & RLD Cost Budget" />} />
-                    <Route path="formulation-budget/tooling-plant-cost" element={<BudgetFormPage title="Tooling & Plant Cost Budget" />} />
-                    <Route path="formulation-budget/manpower-cost" element={<BudgetFormPage title="Manpower Cost Budget" />} />
-                    <Route path="formulation-budget/filing-cost" element={<BudgetFormPage title="Filing Cost Budget" />} />
-                    
-                    <Route path="in-licensed-project" element={<GenericProjectTablePage title="In Licensed Project" dataType="inLicensed" />} />
-                    <Route path="final-schedule" element={<GenericProjectTablePage title="Final Schedule" dataType="finalSchedule" />} />
-                    <Route path="revenue-gc-roll-up" element={<GenericProjectTablePage title="Revenue GC Roll Up" dataType="revenue" />} />
-                    <Route path="final-pl-evaluation" element={<GenericProjectTablePage title="Final PL & Evaluation" dataType="finalPlEvaluation" />} />
-                    <Route path="final-pl-evaluation/:projectId/edit" element={<FinalPLEvaluationFormPage />} />
-                    <Route path="final-approval" element={<GenericProjectTablePage title="Final Approval" dataType="finalApproval" />} />
-                    
-                    <Route path="reports" element={<Navigate to="/reports/project-timeline" replace />} />
-                    <Route path="reports/project-timeline" element={<ProjectTimelinePage />} />
-                    <Route path="reports/in-licensed-projects-table" element={<GenericProjectTablePage title="In-Licensed Projects" dataType="inLicensed" />} />
-                    
-                    <Route path="admin" element={<Navigate to="/admin/master-management" replace />} />
-                    <Route path="admin/master-management" element={<GenericProjectTablePage title="Master Management" dataType="masterManagement" />} />
-                    <Route path="admin/group-currency" element={<AdminSettingsPage />} /> 
-                    <Route path="admin/change-password" element={<AdminSettingsPage />} />
-                    <Route path="admin/date-format" element={<AdminSettingsPage />} /> 
-
-                    <Route path="profile" element={<ProfilePage />} />
-                    
-                    {/* Add new generic detail page route */}
-                    <Route path="project/:dataType/:projectId" element={<ProjectDetailPage />} />
-                    <Route path="commercials" element={<CommercialPage />} />
-
-                    {/* A generic catch-all for any other routes */}
-                    <Route path="*" element={<NotImplementedPage title="Page Not Found" />} />
-                </Route>
-            </Routes>
-        </Router>
-    );
-};
-
-export default App;
+export default function App(){
+ const [projects,setProjects]=useState<Project[]>([]),[form,setForm]=useState(initialForm),[search,setSearch]=useState(""),[filter,setFilter]=useState("all"),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ async function loadProjects(){setLoading(true);try{const r=await fetch("/api/projects");const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load projects.");setProjects(d.items);setError("");}catch(e){setError(e instanceof Error?e.message:"API unavailable. Start the backend server.");}finally{setLoading(false);}}
+ useEffect(()=>{loadProjects();},[]);
+ const visible=useMemo(()=>projects.filter(p=>[p.name,p.owner,p.business_unit,p.category].join(" ").toLowerCase().includes(search.toLowerCase())&&(filter==="all"||p.status===filter)),[projects,search,filter]);
+ async function createProject(e:FormEvent<HTMLFormElement>){e.preventDefault();setSaving(true);setError("");setNotice("");try{const r=await fetch("/api/projects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,budget_amount:Number(form.budget_amount)})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to create project.");setForm(initialForm);setNotice("Project created successfully.");await loadProjects();}catch(e){setError(e instanceof Error?e.message:"Unable to create project.");}finally{setSaving(false);}}
+ async function updateStatus(p:Project,status:ProjectStatus){const r=await fetch(`/api/projects/${p.id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status})});const d=await r.json();if(!r.ok){setError(d.error||"Unable to update project.");return;}setProjects(current=>current.map(x=>x.id===p.id?d:x));setNotice(`Updated status for ${p.name}.`);}
+ async function deleteProject(p:Project){if(!window.confirm(`Delete project "${p.name}"? This cannot be undone.`))return;const r=await fetch(`/api/projects/${p.id}`,{method:"DELETE"});if(!r.ok){const d=await r.json();setError(d.error||"Unable to delete project.");return;}setProjects(current=>current.filter(x=>x.id!==p.id));setNotice("Project deleted.");}
+ const active=projects.filter(p=>["initiation","in_progress"].includes(p.status)).length,completed=projects.filter(p=>p.status==="completed").length;
+ const inrBudget=projects.filter(p=>p.currency==="INR").reduce((sum,p)=>sum+p.budget_amount,0);
+ return <div className="app-shell"><aside className="sidebar"><div className="brand"><span className="brand-mark">E</span><span>E-Solutions<small>PROJECT OFFICE</small></span></div><p className="nav-caption">WORKSPACE</p><div className="side-link active"><BriefcaseBusiness size={18}/> Project portfolio</div><div className="side-link"><CalendarDays size={18}/> Schedule overview</div><div className="side-link"><Activity size={18}/> Operations</div><div className="sidebar-bottom"><span className="status-dot"></span> Local development environment</div></aside>
+ <main className="main-area"><header className="topbar"><div><span className="breadcrumb">Workspace / Project portfolio</span><h1>Project Management</h1></div><button className="refresh-button" onClick={loadProjects} title="Refresh projects"><RefreshCw size={17}/></button></header>
+ <section className="summary-grid"><div className="summary-card"><span>Total projects</span><strong>{projects.length}</strong><small>All registered projects</small></div><div className="summary-card"><span>Active projects</span><strong>{active}</strong><small>Initiation or in progress</small></div><div className="summary-card"><span>Completed</span><strong>{completed}</strong><small>Marked as completed</small></div><div className="summary-card"><span>INR budget total</span><strong>{money(inrBudget,"INR")}</strong><small>INR projects only; other currencies excluded</small></div></section>
+ {error&&<div className="alert error" role="alert">{error}</div>}{notice&&<div className="alert success" role="status">{notice}</div>}
+ <section className="panel"><div className="panel-heading"><div><span className="eyebrow">PROJECT REGISTER</span><h2>Create a project</h2></div></div><form className="project-form" onSubmit={createProject}>
+ <label>Project name<input required minLength={3} maxLength={160} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="e.g. New product development"/></label>
+ <label>Project owner<input required maxLength={100} value={form.owner} onChange={e=>setForm({...form,owner:e.target.value})} placeholder="Owner name"/></label>
+ <label>Business unit<input required maxLength={100} value={form.business_unit} onChange={e=>setForm({...form,business_unit:e.target.value})} placeholder="Business unit"/></label>
+ <label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}><option>Product Development</option><option>Site Transfer</option><option>In-Licensing</option><option>Regulatory</option><option>Operations</option></select></label>
+ <label>Budget amount<input type="number" min="0" step="0.01" value={form.budget_amount} onChange={e=>setForm({...form,budget_amount:e.target.value})}/></label>
+ <label>Currency<select value={form.currency} onChange={e=>setForm({...form,currency:e.target.value})}><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+ <label>Start date<input type="date" value={form.start_date} onChange={e=>setForm({...form,start_date:e.target.value})}/></label><label>Target date<input type="date" value={form.target_date} onChange={e=>setForm({...form,target_date:e.target.value})}/></label>
+ <div className="form-action"><button className="primary-button" disabled={saving}><CirclePlus size={17}/>{saving?"Saving…":"Create project"}</button></div></form></section>
+ <section className="panel"><div className="panel-heading project-list-heading"><div><span className="eyebrow">PORTFOLIO</span><h2>Project register</h2></div><div className="table-controls"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search projects"/></div><select aria-label="Filter by status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All statuses</option>{statuses.map(s=><option key={s} value={s}>{label(s)}</option>)}</select></div></div>
+ {loading?<div className="loading"><LoaderCircle className="spin" size={22}/> Loading project data…</div>:visible.length===0?<div className="empty-state"><BriefcaseBusiness size={28}/><strong>No projects found</strong><span>Create a project or adjust your search filters.</span></div>:<div className="table-wrap"><table><thead><tr><th>PROJECT</th><th>OWNER / BUSINESS UNIT</th><th>CATEGORY</th><th>BUDGET</th><th>STATUS</th><th>TARGET DATE</th><th></th></tr></thead><tbody>{visible.map(p=><tr key={p.id}><td><strong>{p.name}</strong><small>PRJ-{String(p.id).padStart(4,"0")}</small></td><td>{p.owner}<small>{p.business_unit}</small></td><td>{p.category}</td><td>{money(p.budget_amount,p.currency)}</td><td><select className={`status-select status-${p.status}`} aria-label={`Status for ${p.name}`} value={p.status} onChange={e=>updateStatus(p,e.target.value as ProjectStatus)}>{statuses.map(s=><option key={s} value={s}>{label(s)}</option>)}</select></td><td>{p.target_date||"—"}</td><td><button className="icon-button danger" title={`Delete ${p.name}`} onClick={()=>deleteProject(p)}><Trash2 size={16}/></button></td></tr>)}</tbody></table></div>}</section>
+ <footer>© {new Date().getFullYear()} E-Solutions · Project portfolio module · Local MVP</footer></main></div>;
+}
