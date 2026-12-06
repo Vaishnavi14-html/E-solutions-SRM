@@ -1,12 +1,14 @@
 {
   "name": "e-solutions---project-management",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "commonjs",
   "scripts": {
     "dev": "vite",
+    "dev:api": "npm --prefix server run dev",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "npm --prefix server test"
   },
   "dependencies": {
     "@types/react": "^19.1.13",
